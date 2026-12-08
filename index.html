@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clima e Temperatura LED</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #060b14 0%, #0d1626 50%, #060b14 100%);
+      color: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-bar {
+      height: 32px;
+      padding: 0 14px;
+      background: linear-gradient(90deg, #09182b 0%, #0f2947 50%, #09182b 100%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-icon svg {
+      width: 11px;
+      height: 11px;
+      fill: #06101c;
+    }
+
+    .brand-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #e2e8f0;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    .ticker-area {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+      background-color: #05080f;
+    }
+
+    .trilho {
+      display: inline-flex;
+      align-items: center;
+      animation: rolar 36s linear infinite;
+    }
+
+    .grupo {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 26px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .regiao {
+      color: #64748b;
+      font-size: 17px;
+      text-transform: uppercase;
+    }
+
+    .cidade {
+      color: #cbd5e1;
+    }
+
+    .temp-quente {
+      color: #fb923c;
+    }
+
+    .temp-ameno {
+      color: #38bdf8;
+    }
+
+    .temp-frio {
+      color: #60a5fa;
+    }
+
+    .clima {
+      color: #94a3b8;
+      font-size: 19px;
+    }
+
+    .sep {
+      color: #334155;
+      font-size: 20px;
+    }
+
+    @keyframes rolar {
+      0% {
+        transform: translateX(0%);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header-bar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v2m0 16v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M2 12h2m16 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </div>
+      <span class="brand-title">Clima &amp; Temperatura — Brasil</span>
+    </div>
+
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      <span>Tempo Real</span>
+    </div>
+  </div>
+
+  <div class="ticker-area">
+    <div class="trilho">
+      <div class="grupo" id="g1"></div>
+      <div class="grupo" id="g2"></div>
+    </div>
+  </div>
+
+  <script>
+    var locais = [
+      { id: 'sp',  regiao: 'SUDESTE',      cidade: 'São Paulo',      lat: -23.5505, lon: -46.6333 },
+      { id: 'rj',  regiao: 'SUDESTE',      cidade: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729 },
+      { id: 'bsb', regiao: 'CENTRO-OESTE', cidade: 'Brasília',       lat: -15.7942, lon: -47.8822 },
+      { id: 'ssa', regiao: 'NORDESTE',     cidade: 'Salvador',       lat: -12.9714, lon: -38.5014 },
+      { id: 'mao', regiao: 'NORTE',        cidade: 'Manaus',         lat: -3.1190,  lon: -60.0217 },
+      { id: 'poa', regiao: 'SUL',          cidade: 'Porto Alegre',   lat: -30.0346, lon: -51.2177 }
+    ];
+
+    var cards = {};
+    for (var i = 0; i < locais.length; i++) {
+      var l = locais[i];
+      cards[l.id] = montarCard(l.regiao, l.cidade, null, null);
+    }
+
+    function descreverClima(codigo) {
+      if (codigo === 0) return 'Sol / Limpo';
+      if (codigo === 1 || codigo === 2) return 'Parcialmente nublado';
+      if (codigo === 3) return 'Nublado';
+      if (codigo === 45 || codigo === 48) return 'Neblina';
+      if (codigo >= 51 && codigo <= 57) return 'Garoa';
+      if (codigo >= 61 && codigo <= 67) return 'Chuva';
+      if (codigo >= 71 && codigo <= 77) return 'Gelo / Neve';
+      if (codigo >= 80 && codigo <= 82) return 'Pancadas de chuva';
+      if (codigo >= 95) return 'Tempestade';
+      return 'Variável';
+    }
+
+    function corTemperatura(temp) {
+      if (temp >= 28) return 'temp-quente';
+      if (temp <= 16) return 'temp-frio';
+      return 'temp-ameno';
+    }
+
+    function montarCard(regiao, cidade, temp, codigoClima) {
+      var tempHtml;
+      var climaHtml;
+
+      if (temp === null || isNaN(Number(temp))) {
+        tempHtml = '<span class="temp-ameno">--°C</span>';
+        climaHtml = '<span class="clima">Carregando...</span>';
+      } else {
+        var tNum = Math.round(Number(temp));
+        tempHtml = '<span class="' + corTemperatura(tNum) + '">' + tNum + '°C</span>';
+        climaHtml = '<span class="clima">' + descreverClima(codigoClima) + '</span>';
+      }
+
+      return '<div class="item">' +
+               '<span class="regiao">[' + regiao + ']</span>' +
+               '<span class="cidade">' + cidade + '</span>' +
+               tempHtml +
+               climaHtml +
+             '</div>';
+    }
+
+    function render() {
+      var linha = '';
+      for (var i = 0; i < locais.length; i++) {
+        linha += cards[locais[i].id] + '<span class="sep">|</span>';
+      }
+      document.getElementById('g1').innerHTML = linha;
+      document.getElementById('g2').innerHTML = linha;
+    }
+
+    function buscarClimaLocal(local, ts) {
+      var url = 'https://api.open-meteo.com/v1/forecast' +
+                '?latitude=' + local.lat +
+                '&longitude=' + local.lon +
+                '&current=temperature_2m,weather_code' +
+                '&timezone=America%2FSao_Paulo' +
+                '&_=' + ts;
+
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          try {
+            var dados = JSON.parse(xhr.responseText);
+            if (dados && dados.current) {
+              cards[local.id] = montarCard(
+                local.regiao,
+                local.cidade,
+                dados.current.temperature_2m,
+                dados.current.weather_code
+              );
+              render();
+            }
+          } catch (e) {}
+        }
+      };
+      xhr.send();
+    }
+
+    function atualizarTodos() {
+      var ts = new Date().getTime();
+      for (var i = 0; i < locais.length; i++) {
+        buscarClimaLocal(locais[i], ts);
+      }
+    }
+
+    render();
+    atualizarTodos();
+    // Atualiza a cada 10 minutos (600.000 ms) — temperatura não muda a cada segundo
+    setInterval(atualizarTodos, 600000);
+  </script>
+</body>
+</html>
