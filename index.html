@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ticker Financeiro LED</title>
+  <title>Cotações e Clima LED</title>
   <style>
     * {
       margin: 0;
@@ -63,15 +63,22 @@
       color: #e2e8f0;
     }
 
+    .status-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
     .live-badge {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1px;
       color: #38bdf8;
-      text-transform: uppercase;
     }
 
     .live-dot {
@@ -95,7 +102,7 @@
     .trilho {
       display: inline-flex;
       align-items: center;
-      animation: rolar 38s linear infinite;
+      animation: rolar 65s linear infinite;
     }
 
     .grupo {
@@ -103,17 +110,38 @@
       align-items: center;
     }
 
+    .tag-secao {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      margin: 0 18px 0 24px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background-color: #0f2947;
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
     .item {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      margin: 0 26px;
+      margin: 0 24px;
       font-size: 22px;
       font-weight: 700;
     }
 
-    .ativo {
-      color: #94a3b8;
+    .ativo, .cidade {
+      color: #cbd5e1;
+    }
+
+    .regiao {
+      color: #64748b;
+      font-size: 16px;
+      text-transform: uppercase;
     }
 
     .preco {
@@ -126,6 +154,28 @@
 
     .baixa {
       color: #ff5252;
+    }
+
+    .temp-quente {
+      color: #fb923c;
+    }
+
+    .temp-ameno {
+      color: #38bdf8;
+    }
+
+    .temp-frio {
+      color: #60a5fa;
+    }
+
+    .clima {
+      color: #94a3b8;
+      font-size: 19px;
+    }
+
+    .aviso {
+      color: #facc15;
+      font-size: 18px;
     }
 
     .sep {
@@ -151,12 +201,15 @@
           <path d="M3 17h3v-7H3v7zm5 0h3V7H8v10zm5 0h3v-4h-3v4zm5 0h3V4h-3v13z"/>
         </svg>
       </div>
-      <span class="brand-title">Mercado &amp; Câmbio</span>
+      <span class="brand-title">Mercado, Câmbio &amp; Clima — Brasil</span>
     </div>
 
-    <div class="live-badge">
-      <span class="live-dot"></span>
-      <span>Cotações</span>
+    <div class="status-area">
+      <span id="ultima-att">ATT --:--:--</span>
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        <span>Tempo Real</span>
+      </div>
     </div>
   </div>
 
@@ -168,21 +221,49 @@
   </div>
 
   <script>
-    var itens = {
-      dolar: '<div class="item"><span class="ativo">DÓLAR</span><span class="preco">Carregando...</span></div>',
-      euro: '<div class="item"><span class="ativo">EURO</span><span class="preco">Carregando...</span></div>',
-      btc: '<div class="item"><span class="ativo">BITCOIN</span><span class="preco">Carregando...</span></div>',
-      petr4: '<div class="item"><span class="ativo">PETR4</span><span class="preco">Carregando...</span></div>',
-      vale3: '<div class="item"><span class="ativo">VALE3</span><span class="preco">Carregando...</span></div>',
-      itub4: '<div class="item"><span class="ativo">ITUB4</span><span class="preco">Carregando...</span></div>',
-      bbdc4: '<div class="item"><span class="ativo">BBDC4</span><span class="preco">Carregando...</span></div>'
+    var cotacoes = {
+      dolar: '<div class="item"><span class="ativo">DÓLAR</span><span class="aviso">Sincronizando...</span></div>',
+      euro:  '<div class="item"><span class="ativo">EURO</span><span class="aviso">Sincronizando...</span></div>',
+      btc:   '<div class="item"><span class="ativo">BITCOIN</span><span class="aviso">Sincronizando...</span></div>',
+      petr4: '<div class="item"><span class="ativo">PETR4</span><span class="aviso">Sincronizando...</span></div>',
+      vale3: '<div class="item"><span class="ativo">VALE3</span><span class="aviso">Sincronizando...</span></div>',
+      itub4: '<div class="item"><span class="ativo">ITUB4</span><span class="aviso">Sincronizando...</span></div>',
+      bbdc4: '<div class="item"><span class="ativo">BBDC4</span><span class="aviso">Sincronizando...</span></div>'
     };
 
-    function formatar(nome, valor, pct, casasDecimais) {
+    var locais = [
+      { id: 'sp',  regiao: 'SUDESTE',      cidade: 'São Paulo',      lat: -23.5505, lon: -46.6333 },
+      { id: 'rj',  regiao: 'SUDESTE',      cidade: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729 },
+      { id: 'bsb', regiao: 'CENTRO-OESTE', cidade: 'Brasília',       lat: -15.7942, lon: -47.8822 },
+      { id: 'ssa', regiao: 'NORDESTE',     cidade: 'Salvador',       lat: -12.9714, lon: -38.5014 },
+      { id: 'mao', regiao: 'NORTE',        cidade: 'Manaus',         lat: -3.1190,  lon: -60.0217 },
+      { id: 'poa', regiao: 'SUL',          cidade: 'Porto Alegre',   lat: -30.0346, lon: -51.2177 }
+    ];
+
+    var climas = {};
+    for (var i = 0; i < locais.length; i++) {
+      climas[locais[i].id] = montarClima(locais[i].regiao, locais[i].cidade, null, null, 'Sincronizando...');
+    }
+
+    function marcarAtualizacao() {
+      var agora = new Date();
+      var h = ('0' + agora.getHours()).slice(-2);
+      var m = ('0' + agora.getMinutes()).slice(-2);
+      var s = ('0' + agora.getSeconds()).slice(-2);
+      var el = document.getElementById('ultima-att');
+      if (el) {
+        el.innerHTML = 'ATT ' + h + ':' + m + ':' + s;
+      }
+    }
+
+    function formatarCotacao(nome, valor, pct, casasDecimais) {
       var casas = typeof casasDecimais === 'number' ? casasDecimais : 2;
       var v = Number(valor);
       var p = Number(pct);
-      var txtValor = isNaN(v) ? '--' : 'R$ ' + v.toFixed(casas).replace('.', ',');
+      if (isNaN(v)) {
+        return '<div class="item"><span class="ativo">' + nome + '</span><span class="aviso">Indisponível</span></div>';
+      }
+      var txtValor = 'R$ ' + v.toFixed(casas).replace('.', ',');
       var classe = p >= 0 ? 'alta' : 'baixa';
       var sinal = p >= 0 ? '+' : '';
       var txtPct = isNaN(p) ? '' : '<span class="' + classe + '">(' + sinal + p.toFixed(2).replace('.', ',') + '%)</span>';
@@ -194,68 +275,108 @@
              '</div>';
     }
 
-    function render() {
-      var linha =
-        itens.dolar + '<span class="sep">|</span>' +
-        itens.euro + '<span class="sep">|</span>' +
-        itens.btc + '<span class="sep">|</span>' +
-        itens.petr4 + '<span class="sep">|</span>' +
-        itens.vale3 + '<span class="sep">|</span>' +
-        itens.itub4 + '<span class="sep">|</span>' +
-        itens.bbdc4 + '<span class="sep">|</span>';
-
-      document.getElementById('g1').innerHTML = linha;
-      document.getElementById('g2').innerHTML = linha;
+    function descreverClima(codigo) {
+      var c = Number(codigo);
+      if (c === 0) return 'Sol / Limpo';
+      if (c === 1 || c === 2) return 'Parcialmente nublado';
+      if (c === 3) return 'Nublado';
+      if (c === 45 || c === 48) return 'Neblina';
+      if (c >= 51 && c <= 57) return 'Garoa';
+      if (c >= 61 && c <= 67) return 'Chuva';
+      if (c >= 71 && c <= 77) return 'Gelo / Neve';
+      if (c >= 80 && c <= 82) return 'Pancadas de chuva';
+      if (c >= 95) return 'Tempestade';
+      return 'Variável';
     }
 
-    function atualizar() {
-      var t = new Date().getTime();
+    function corTemperatura(temp) {
+      if (temp >= 28) return 'temp-quente';
+      if (temp <= 16) return 'temp-frio';
+      return 'temp-ameno';
+    }
 
-      // Moedas e Cripto (Dólar, Euro, Bitcoin)
+    function montarClima(regiao, cidade, temp, codigoClima, msgFallback) {
+      var tempHtml;
+      var climaHtml;
+
+      if (temp === null || temp === undefined || isNaN(Number(temp))) {
+        tempHtml = '<span class="aviso">--°C</span>';
+        climaHtml = '<span class="clima">' + (msgFallback || 'Indisponível') + '</span>';
+      } else {
+        var tNum = Math.round(Number(temp));
+        tempHtml = '<span class="' + corTemperatura(tNum) + '">' + tNum + '°C</span>';
+        climaHtml = '<span class="clima">' + descreverClima(codigoClima) + '</span>';
+      }
+
+      return '<div class="item">' +
+               '<span class="regiao">[' + regiao + ']</span>' +
+               '<span class="cidade">' + cidade + '</span>' +
+               tempHtml +
+               climaHtml +
+             '</div>';
+    }
+
+    function render() {
+      var blocoCotacoes =
+        '<span class="tag-secao">Cotações</span>' +
+        cotacoes.dolar + '<span class="sep">|</span>' +
+        cotacoes.euro + '<span class="sep">|</span>' +
+        cotacoes.btc + '<span class="sep">|</span>' +
+        cotacoes.petr4 + '<span class="sep">|</span>' +
+        cotacoes.vale3 + '<span class="sep">|</span>' +
+        cotacoes.itub4 + '<span class="sep">|</span>' +
+        cotacoes.bbdc4 + '<span class="sep">|</span>';
+
+      var blocoClima = '<span class="tag-secao">Clima Brasil</span>';
+      for (var i = 0; i < locais.length; i++) {
+        blocoClima += climas[locais[i].id] + '<span class="sep">|</span>';
+      }
+
+      var linhaCompleta = blocoCotacoes + blocoClima;
+      var g1 = document.getElementById('g1');
+      var g2 = document.getElementById('g2');
+      if (g1 && g2) {
+        g1.innerHTML = linhaCompleta;
+        g2.innerHTML = linhaCompleta;
+      }
+    }
+
+    function atualizarMoedas(ts) {
       var x1 = new XMLHttpRequest();
-      x1.open('GET', 'https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL?_=' + t, true);
+      x1.timeout = 10000;
+      x1.open('GET', 'https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL?_=' + ts, true);
       x1.onreadystatechange = function () {
         if (x1.readyState === 4 && x1.status === 200) {
           try {
             var d = JSON.parse(x1.responseText);
-            if (d.USDBRL) {
-              itens.dolar = formatar('DÓLAR', d.USDBRL.bid, d.USDBRL.pctChange, 2);
-            }
-            if (d.EURBRL) {
-              itens.euro = formatar('EURO', d.EURBRL.bid, d.EURBRL.pctChange, 2);
-            }
-            if (d.BTCBRL) {
-              itens.btc = formatar('BITCOIN', d.BTCBRL.bid, d.BTCBRL.pctChange, 0);
-            }
+            if (d.USDBRL) cotacoes.dolar = formatarCotacao('DÓLAR', d.USDBRL.bid, d.USDBRL.pctChange, 2);
+            if (d.EURBRL) cotacoes.euro  = formatarCotacao('EURO', d.EURBRL.bid, d.EURBRL.pctChange, 2);
+            if (d.BTCBRL) cotacoes.btc   = formatarCotacao('BITCOIN', d.BTCBRL.bid, d.BTCBRL.pctChange, 0);
+            marcarAtualizacao();
             render();
           } catch (e) {}
         }
       };
       x1.send();
+    }
 
-      // Principais ações da B3 (PETR4, VALE3, ITUB4, BBDC4)
+    function atualizarAcoes(ts) {
       var x2 = new XMLHttpRequest();
-      x2.open('GET', 'https://brapi.dev/api/quote/PETR4,VALE3,ITUB4,BBDC4?_=' + t, true);
+      x2.timeout = 10000;
+      x2.open('GET', 'https://brapi.dev/api/quote/PETR4,VALE3,ITUB4,BBDC4?_=' + ts, true);
       x2.onreadystatechange = function () {
         if (x2.readyState === 4 && x2.status === 200) {
           try {
             var a = JSON.parse(x2.responseText);
-            if (a.results) {
+            if (a.results && a.results.length > 0) {
               for (var i = 0; i < a.results.length; i++) {
                 var r = a.results[i];
-                if (r.symbol === 'PETR4') {
-                  itens.petr4 = formatar('PETR4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
-                }
-                if (r.symbol === 'VALE3') {
-                  itens.vale3 = formatar('VALE3', r.regularMarketPrice, r.regularMarketChangePercent, 2);
-                }
-                if (r.symbol === 'ITUB4') {
-                  itens.itub4 = formatar('ITUB4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
-                }
-                if (r.symbol === 'BBDC4') {
-                  itens.bbdc4 = formatar('BBDC4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
-                }
+                if (r.symbol === 'PETR4') cotacoes.petr4 = formatarCotacao('PETR4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
+                if (r.symbol === 'VALE3') cotacoes.vale3 = formatarCotacao('VALE3', r.regularMarketPrice, r.regularMarketChangePercent, 2);
+                if (r.symbol === 'ITUB4') cotacoes.itub4 = formatarCotacao('ITUB4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
+                if (r.symbol === 'BBDC4') cotacoes.bbdc4 = formatarCotacao('BBDC4', r.regularMarketPrice, r.regularMarketChangePercent, 2);
               }
+              marcarAtualizacao();
               render();
             }
           } catch (e) {}
@@ -264,9 +385,64 @@
       x2.send();
     }
 
+    function buscarClimaLocal(local, ts) {
+      var url = 'https://api.open-meteo.com/v1/forecast' +
+                '?latitude=' + local.lat +
+                '&longitude=' + local.lon +
+                '&current_weather=true' +
+                '&_=' + ts;
+
+      var xhr = new XMLHttpRequest();
+      xhr.timeout = 10000;
+      xhr.open('GET', url, true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          try {
+            var dados = JSON.parse(xhr.responseText);
+            var cw = dados.current_weather || dados.current;
+            if (cw) {
+              var tempVal = typeof cw.temperature !== 'undefined' ? cw.temperature : cw.temperature_2m;
+              var codeVal = typeof cw.weathercode !== 'undefined' ? cw.weathercode : cw.weather_code;
+              climas[local.id] = montarClima(local.regiao, local.cidade, tempVal, codeVal);
+              marcarAtualizacao();
+              render();
+            }
+          } catch (e) {}
+        }
+      };
+      xhr.send();
+    }
+
+    function atualizarClimas(ts) {
+      for (var i = 0; i < locais.length; i++) {
+        (function(loc) {
+          setTimeout(function() {
+            buscarClimaLocal(loc, ts);
+          }, i * 350);
+        })(locais[i]);
+      }
+    }
+
+    function atualizarTudo() {
+      var ts = new Date().getTime();
+      atualizarMoedas(ts);
+      atualizarAcoes(ts);
+      atualizarClimas(ts);
+    }
+
     render();
-    atualizar();
-    setInterval(atualizar, 60000);
+    atualizarTudo();
+
+    setInterval(function() {
+      var ts = new Date().getTime();
+      atualizarMoedas(ts);
+      atualizarAcoes(ts);
+    }, 60000);
+
+    setInterval(function() {
+      var ts = new Date().getTime();
+      atualizarClimas(ts);
+    }, 600000);
   </script>
 </body>
 </html>
