@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotações LED</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #060b14;
+      color: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .header-bar {
+      height: 30px;
+      padding: 0 14px;
+      background: linear-gradient(90deg, #0b192c 0%, #122844 50%, #0b192c 100%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: #00e5ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-icon svg {
+      width: 11px;
+      height: 11px;
+      fill: #06101c;
+    }
+    .brand-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #e2e8f0;
+    }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      text-transform: uppercase;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #00e676;
+    }
+    .ticker-area {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+      background: #050911;
+    }
+    .trilho {
+      display: inline-flex;
+      align-items: center;
+      animation: rolar var(--duracao, 40s) linear infinite;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+    }
+    .grupo {
+      display: inline-flex;
+      align-items: center;
+    }
+    .card {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      margin: 0 10px;
+      border-radius: 8px;
+      background: #0f1d33;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+    .ativo {
+      font-size: 18px;
+      font-weight: 800;
+      color: #cbd5e1;
+      letter-spacing: 0.5px;
+    }
+    .preco {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .alta {
+      font-size: 18px;
+      font-weight: 700;
+      color: #00e676;
+    }
+    .baixa {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ff5252;
+    }
+    @keyframes rolar {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="header-bar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 17h3v-7H3v7zm5 0h3V7H8v10zm5 0h3v-4h-3v4zm5 0h3V4h-3v13z"/>
+        </svg>
+      </div>
+      <span class="brand-title">Mercado &amp; Câmbio</span>
+    </div>
+
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      <span>Atualização automática</span>
+    </div>
+  </div>
+
+  <div class="ticker-area">
+    <div class="trilho" id="trilho">
+      <div class="grupo" id="g1"></div>
+      <div class="grupo" id="g2"></div>
+    </div>
+  </div>
+
+  <script>
+    var VELOCIDADE_PX_POR_SEG = 65;
+    var ultimoHtml = '';
+
+    function formatarItem(it) {
+      var casas = typeof it.casas === 'number' ? it.casas : 2;
+      var v = Number(it.valor);
+      var p = Number(it.pct);
+      var txtValor = (it.valor === null || it.valor === undefined || !isFinite(v))
+        ? '--'
+        : (it.prefixo || '') + v.toFixed(casas).replace('.', ',') + (it.sufixo || '');
+      var txtPct = '';
+      if (it.pct !== null && it.pct !== undefined && isFinite(p)) {
+        var classe = p >= 0 ? 'alta' : 'baixa';
+        var sinal = p >= 0 ? '+' : '';
+        txtPct = '<span class="' + classe + '">' + sinal + p.toFixed(2).replace('.', ',') + '%</span>';
+      }
+
+      return '<div class="card">' +
+               '<span class="ativo">' + it.nome + '</span>' +
+               '<span class="preco">' + txtValor + '</span>' +
+               txtPct +
+             '</div>';
+    }
+
+    function sincronizarVelocidade() {
+      var g1 = document.getElementById('g1');
+      var trilho = document.getElementById('trilho');
+      if (g1 && trilho) {
+        var larguraGrupo = g1.getBoundingClientRect().width;
+        if (larguraGrupo > 0) {
+          var segundos = Math.max(15, larguraGrupo / VELOCIDADE_PX_POR_SEG);
+          trilho.style.setProperty('--duracao', segundos.toFixed(2) + 's');
+        }
+      }
+    }
+
+    function carregarCotacoes() {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', 'cotacoes.json?_=' + new Date().getTime(), true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          try {
+            var dados = JSON.parse(xhr.responseText);
+            if (dados.itens && dados.itens.length > 0) {
+              var linha = '';
+              for (var i = 0; i < dados.itens.length; i++) {
+                linha += formatarItem(dados.itens[i]);
+              }
+              if (linha !== ultimoHtml) {
+                ultimoHtml = linha;
+                document.getElementById('g1').innerHTML = linha;
+                document.getElementById('g2').innerHTML = linha;
+                sincronizarVelocidade();
+              }
+            }
+          } catch (e) {}
+        }
+      };
+      xhr.send();
+    }
+
+    window.addEventListener('resize', sincronizarVelocidade);
+    carregarCotacoes();
+    setInterval(carregarCotacoes, 60000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Painel LED — GitHub Pages
+
+## Arquivos
+- `index.html`: painel horizontal, preservando o layout original.
+- `cotacoes.json`: dados lidos pelo navegador.
+- `atualizar_cotacoes.py`: coleta as cotações.
+- `.github/workflows/atualizar-cotacoes.yml`: executa a coleta e publica o site.
+
+## Como instalar no repositório
+1. Extraia este pacote.
+2. Envie os arquivos para a raiz do repositório GitHub que contém seu site.
+   - Substitua o `index.html` e o `cotacoes.json` atuais pelos deste pacote.
+   - Adicione a pasta `.github/workflows/` e o script `atualizar_cotacoes.py`.
+3. No GitHub, abra **Settings > Pages**.
+4. Em **Build and deployment > Source**, selecione **GitHub Actions**.
+5. Abra a aba **Actions**, selecione **Atualizar cotações e publicar painel** e clique em **Run workflow** na primeira execução.
+6. Quando o workflow terminar com sucesso, abra o endereço do GitHub Pages e atualize o navegador do painel LED.
+
+## Atualização
+O workflow agenda uma execução a cada 5 minutos e também roda após push na branch `main`.
+O navegador consulta `cotacoes.json` a cada 60 segundos.
+
+O GitHub Actions aceita agendamentos no mínimo a cada 5 minutos. A execução agendada pode atrasar em períodos de alta demanda. Se sua branch principal não se chama `main`, ajuste o nome em `on.push.branches`.
+
+## Fonte e precisão
+Os dados são consultados via `yfinance`/Yahoo Finance. Essa fonte não é uma API oficial com garantia de tempo real; alguns mercados podem apresentar atraso, cotações podem ficar indisponíveis e ativos de bolsas fechadas permanecem no último preço disponível. Para uso financeiro profissional ou exigência de tempo real, contrate uma API/licença de mercado adequada.
+
+Os quatro ativos originais (PETR4, VALE3, ITUB4 e BBDC4) foram preservados no JSON inicial. A primeira execução do workflow tentará atualizar todos os ativos.

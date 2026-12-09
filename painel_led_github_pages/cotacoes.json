@@ -1,0 +1,107 @@
+{
+  "atualizado": "Aguardando primeira atualização automática",
+  "itens": [
+    {
+      "nome": "PETR4",
+      "valor": 41.03,
+      "pct": -2.73,
+      "casas": 2,
+      "prefixo": "R$ "
+    },
+    {
+      "nome": "VALE3",
+      "valor": 58.55,
+      "pct": 0.41,
+      "casas": 2,
+      "prefixo": "R$ "
+    },
+    {
+      "nome": "ITUB4",
+      "valor": 39.11,
+      "pct": -1.71,
+      "casas": 2,
+      "prefixo": "R$ "
+    },
+    {
+      "nome": "BBDC4",
+      "valor": 14.08,
+      "pct": 0.21,
+      "casas": 2,
+      "prefixo": "R$ "
+    },
+    {
+      "nome": "USD/BRL",
+      "valor": null,
+      "pct": null,
+      "casas": 4,
+      "prefixo": "R$ "
+    },
+    {
+      "nome": "EUR/BRL",
+      "valor": null,
+      "pct": null,
+      "casas": 4,
+      "prefixo": "R$ "
+    },
+    {
+      "nome": "IBOVESPA",
+      "valor": null,
+      "pct": null,
+      "casas": 0,
+      "prefixo": "",
+      "sufixo": " pts"
+    },
+    {
+      "nome": "S&P 500",
+      "valor": null,
+      "pct": null,
+      "casas": 2,
+      "prefixo": "",
+      "sufixo": " pts"
+    },
+    {
+      "nome": "NASDAQ",
+      "valor": null,
+      "pct": null,
+      "casas": 2,
+      "prefixo": "",
+      "sufixo": " pts"
+    },
+    {
+      "nome": "DOW JONES",
+      "valor": null,
+      "pct": null,
+      "casas": 2,
+      "prefixo": "",
+      "sufixo": " pts"
+    },
+    {
+      "nome": "BITCOIN",
+      "valor": null,
+      "pct": null,
+      "casas": 2,
+      "prefixo": "US$ "
+    },
+    {
+      "nome": "ETHEREUM",
+      "valor": null,
+      "pct": null,
+      "casas": 2,
+      "prefixo": "US$ "
+    },
+    {
+      "nome": "OURO",
+      "valor": null,
+      "pct": null,
+      "casas": 2,
+      "prefixo": "US$/oz "
+    },
+    {
+      "nome": "PETRÓLEO BRENT",
+      "valor": null,
+      "pct": null,
+      "casas": 2,
+      "prefixo": "US$/barril "
+    }
+  ]
+}
